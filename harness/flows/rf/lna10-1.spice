@@ -1,0 +1,13 @@
+* SG13G2 10 GHz cascode.
+.subckt lna rfin rfout vdd vss
+XRB vdd vb vss rppd w=0.5u l=22u m=1 b=0
+XMB vb vb vss vss sg13_lv_nmos w=2.06u l=0.13u ng=1 m=1
+XRG vb gi vss rhigh w=0.5u l=24u m=1 b=0
+XCin rfin gi cap_cmim w=45u l=45u m=2
+XLg gi g1 ind l=2.57n
+XM1 d1 g1 s1 vss sg13_lv_nmos w=54.1u l=0.13u ng=14 m=1
+XLs s1 vss ind l=0.01n
+XM2 d2 vdd d1 vss sg13_lv_nmos w=33.7u l=0.13u ng=8 m=1
+XLd vdd d2 ind l=3.105n
+XCo d2 rfout cap_cmim w=6.17u l=6.17u m=1
+.ends lna

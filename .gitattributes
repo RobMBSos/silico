@@ -1,0 +1,4 @@
+# The source manifests and benchmark inputs use LF on every platform.
+* text=auto eol=lf
+*.png binary
+*.zip binary

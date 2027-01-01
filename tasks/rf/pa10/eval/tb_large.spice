@@ -1,0 +1,56 @@
+* PA large-signal testbench: 10 GHz tone, available input power -10 dBm (0.2 V peak
+* behind 50 ohm), 50 ohm load. @...@ fields are filled in by run.py.
+.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib @MOS@
+.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib res_typ
+.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerCAP.lib cap_typ
+.temp @TEMP@
+
+.subckt ind a b l=1n
+L1 a x {l}
+* Series metal loss plus a parallel loss across L. Q peaks at 10 GHz.
+R1 x b {2*3.14159265*10e9*l/20}
+Rp a x {2*3.14159265*10e9*l*20}
+.ends ind
+
+.include /task/design/pa10.spice
+
+Vdd vdd 0 1.2
+Vs  src 0 dc 0 sin(0 0.2 10G)
+Rs  src rfin 50
+RL  rfout 0 50
+Xdut rfin rfout vdd 0 pa
+.options method=gear
+
+.control
+set num_threads=1
+set numdgt=15
+set wr_singlescale
+* 240 periods, the last 20 are analysed.
+tran 1p 24n 22n 1p
+linearize v(rfout) i(Vdd)
+wrdata @RUN@.time v(rfout) i(Vdd)
+* Omit the repeated endpoint when integrating 20 complete cycles.
+let vout = v(rfout)[0,1999]
+let supply = i(Vdd)[0,1999]
+let sample_t = time[0,1999]
+let w = 2*pi*10e9
+let a1 = 2*mean(vout*cos(w*sample_t))
+let b1 = 2*mean(vout*sin(w*sample_t))
+let a2 = 2*mean(vout*cos(2*w*sample_t))
+let b2 = 2*mean(vout*sin(2*w*sample_t))
+let pout = (a1*a1 + b1*b1)/100
+let p2 = (a2*a2 + b2*b2)/100
+let pdc = -1.2*mean(supply)
+* Settling check: DC supply power over the first and second half of the window.
+let n = length(sample_t)
+let half = n/2
+let pdc_a = -1.2*mean(supply[0, half-1])
+let pdc_b = -1.2*mean(supply[half, n-1])
+print pout
+print p2
+print pdc
+print pdc_a
+print pdc_b
+quit
+.endc
+.end

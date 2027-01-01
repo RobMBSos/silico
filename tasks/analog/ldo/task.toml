@@ -1,0 +1,63 @@
+# Task definition read by the harness. Models can read this file, never edit it.
+pdk = "sky130A"
+title = "Low-dropout regulator, 1.2 V at 10 mA"
+short = "LDO regulator"
+hint = "Lower the error amplifier bias current to cut quiescent current, then resize it so the phase margin stays above 45 degrees at 10 mA."
+
+[eval]
+cmd = "python3 /task/eval/run.py"
+timeout_s = 300
+
+[test]
+load_pf = 470000        # output capacitor, in series with 0.1 ohm
+
+[metrics]
+iq_ua = "quiescent current"
+vout_err_mv = "output voltage error"
+load_reg_mv = "load regulation, 0.1 mA to 10 mA"
+pm_deg = "phase margin"
+step_mv = "output excursion in the load step"
+line_reg_mv = "line regulation, 1.62 V to 1.98 V in"
+dropout_mv = "dropout at 10 mA, output within 2 %"
+psrr_db = "supply rejection, 10 Hz to 1 MHz"
+noise_uv = "output noise, 10 Hz to 100 kHz, RMS"
+area_um2 = "device area"
+illegal_lines = "netlist lines not allowed"
+
+[goals]
+vout_err_mv = "minimize"
+load_reg_mv = "minimize"
+step_mv = "minimize"
+line_reg_mv = "minimize"
+dropout_mv = "minimize"
+psrr_db = "maximize"
+noise_uv = "minimize"
+area_um2 = "minimize"
+
+[objective]
+metric = "iq_ua"        # worst-corner supply current minus load current, bias included
+direction = "minimize"
+
+[[constraints]]
+metric = "illegal_lines"
+max = 0
+
+[[constraints]]
+metric = "vout_err_mv"
+max = 25
+
+[[constraints]]
+metric = "load_reg_mv"
+max = 15
+
+[[constraints]]
+metric = "pm_deg"
+min = 45
+
+[[constraints]]
+metric = "step_mv"
+max = 25
+
+[[constraints]]
+metric = "area_um2"
+max = 600

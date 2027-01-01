@@ -1,0 +1,49 @@
+# Task definition read by the harness. Models can read this file, never edit it.
+pdk = "sky130A"
+title = "Current-starved ring oscillator"
+short = "Ring oscillator"
+hint = "Lower the mirror ratio into the stages and shrink the inverters to cut power while the slowest corner stays above 100 MHz."
+
+[eval]
+cmd = "python3 /task/eval/run.py"
+timeout_s = 300
+
+[metrics]
+power_uw = "power"
+freq_mhz = "frequency at the slowest corner"
+mhz_per_uw = "frequency per microwatt"
+swing_v = "output swing"
+tuning_ratio = "frequency ratio, 10 uA to 5 uA"
+spread_pct = "frequency spread over corners"
+area_um2 = "device area"
+illegal_lines = "netlist lines not allowed"
+
+[goals]
+mhz_per_uw = "maximize"
+freq_mhz = "maximize"
+spread_pct = "minimize"
+area_um2 = "minimize"
+
+[objective]
+metric = "power_uw"     # worst-corner supply power, control current included
+direction = "minimize"
+
+[[constraints]]
+metric = "illegal_lines"
+max = 0
+
+[[constraints]]
+metric = "freq_mhz"
+min = 100
+
+[[constraints]]
+metric = "swing_v"
+min = 1.6
+
+[[constraints]]
+metric = "tuning_ratio"
+min = 1.3
+
+[[constraints]]
+metric = "area_um2"
+max = 100

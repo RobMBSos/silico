@@ -1,0 +1,38 @@
+* Fixed testbench of the input offset. run.py fills in @CORNER@ and @TEMP@.
+* Thirteen decisions search for the input difference at which the decision changes side.
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice @CORNER@
+.include /task/design/comparator.spice
+.temp @TEMP@
+
+Vdd  vdd  0 1.8
+Vss  vss  0 0
+Vck  ckin 0 pulse(0 1.8 1n 50p 50p 2.45n 5n)
+Rck  ckin clk 200
+Vcm  cm  0 0.9
+* v(d) is half the input difference, kept on Cd. It starts at zero. 2 ns after each clock edge,
+* when the decision is made, Bd moves it against that decision: down when outp is high.
+* v(half) is the size of the move. It starts at 64 mV and halves after every decision.
+Cd   d   0 1p
+Rd   d   0 1e12
+Vgate gate 0 pulse(0 1 3n 10p 10p 80p 5n)
+Vhalf half 0 pwl(0 64m 4.5n 64m 4.6n 32m 9.5n 32m 9.6n 16m 14.5n 16m 14.6n 8m
++ 19.5n 8m 19.6n 4m 24.5n 4m 24.6n 2m 29.5n 2m 29.6n 1m
++ 34.5n 1m 34.6n 500u 39.5n 500u 39.6n 250u 44.5n 250u 44.6n 125u
++ 49.5n 125u 49.6n 62.5u 54.5n 62.5u 54.6n 31.25u 59.5n 31.25u 59.6n 15.625u)
+* The gate pulse lasts 90 ps and Cd is 1 pF, so a current of v(half)/90 moves v(d) by v(half).
+Bd   0 d I = v(gate) * v(half) / 90 * (v(outp) > v(outn) ? -1 : 1)
+Ep   inp cm d 0 1
+En   inn cm d 0 -1
+CLp  outp 0 10f
+CLn  outn 0 10f
+Xdut inp inn clk outp outn vdd vss comparator
+
+.control
+* One thread per run: the evaluator runs the corners side by side.
+set num_threads=1
+tran 5p 65n
+meas tran found find v(d) at=64.5n
+echo METRIC half_offset $&found
+quit
+.endc
+.end

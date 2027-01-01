@@ -1,0 +1,31 @@
+* Fixed testbench of the input noise. noise.py fills in the input steps, the charges, the values to save
+* and the length of the run, and reads the waveforms this deck writes. Same clock, input level and loads as tb.spice.
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice @CORNER@
+.include /task/design/comparator.spice
+.temp @TEMP@
+
+Vdd  vdd  0 1.8
+Vss  vss  0 0
+Vck  ckin 0 pulse(0 1.8 1n 50p 50p 2.45n 5n)
+Rck  ckin clk 200
+Vcm  cm  0 0.9
+* v(d) is half the input difference.
+Vd   d   0 pwl(@INPUT@)
+Ep   inp cm d 0 1
+En   inn cm d 0 -1
+CLp  outp 0 10f
+CLn  outn 0 10f
+Xdut inp inn clk outp outn vdd vss comparator
+* Each source puts one small charge across one transistor at one moment of one decision.
+@INJECT@
+
+.control
+set num_threads=1
+save v(clk) v(outp) v(outn) @SAVE@
+tran 5p @STOP@
+set wr_singlescale
+wrdata @WAVES@ v(clk) v(outp) v(outn) @SAVE@
+echo METRIC done 1
+quit
+.endc
+.end

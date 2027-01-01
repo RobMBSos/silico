@@ -1,0 +1,88 @@
+/* Guide, design steps and plain-language labels */
+#help{color:white;background:transparent;border:1px solid #ffffff50;font-size:12px;font-weight:550;white-space:nowrap;padding:3px 9px}
+#help:hover{background:#ffffff30;color:white}
+.guideTabs{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--soft);border-radius:9px;margin-bottom:16px}
+.guideTabs button{border:0;background:transparent;font-size:14px;font-weight:550;padding:7px 12px;color:var(--muted)}
+.guideTabs button[aria-selected=true]{background:white;color:var(--blue);box-shadow:0 1px 3px #1a1f5c26}
+.guideBody{min-height:300px}
+.guideBody>p{font-size:14px;line-height:1.55;max-width:68ch;margin:0 0 14px}
+.guideBody .guideNote{margin:16px 0 0;padding:11px 14px;border-left:3px solid var(--line);background:#f6f7fb}
+.guideCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.guideCard{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px 16px;border-radius:10px;line-height:1.45}
+.guideCard b{font-size:15px;color:var(--ink)}
+.guideCard span{font-size:13px;color:var(--muted)}
+.guideCard:hover b{color:var(--blue)}
+.guideCard.first{background:var(--soft);border-color:#c9cbff}
+.guideSteps{list-style:none;counter-reset:step;margin:0;padding:0;display:grid;gap:2px}
+.guideSteps li{counter-increment:step;display:grid;grid-template-columns:34px minmax(0,1fr);gap:1px 12px;padding:11px 0;border-top:1px solid var(--line)}
+.guideSteps li:first-child{border-top:0}
+.guideSteps li:before{content:counter(step);grid-row:span 3;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--blue);color:white;font-weight:600;font-size:14px}
+.guideSteps b{font-size:15px}
+.guideSteps span{font-size:14px;line-height:1.5;color:var(--ink)}
+.guideSteps small{font-size:12.5px}
+.guideWords{margin:14px 0 0;max-height:46vh;overflow:auto;display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);gap:0 16px}
+.guideWords dt,.guideWords dd{margin:0;padding:9px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
+.guideWords dt{font-weight:600}
+.guideBody input[type=search]{width:100%}
+.guideSplit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.guideColumn{border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14px}
+.guideColumn.local{border-top:3px solid #00725e}
+.guideColumn.shared{border-top:3px solid #9e4c07}
+.guideColumn ul{margin:8px 0 0;padding-left:18px;line-height:1.6}
+
+#steps:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:0 0 18px;padding:10px 14px;background:white;border:1px solid var(--line);border-radius:10px}
+#steps ol{display:flex;flex-wrap:wrap;align-items:center;gap:2px;list-style:none;margin:0;padding:0}
+#steps li{display:flex;align-items:center}
+#steps li+li:before{content:'';width:14px;height:1px;background:#b9bfd6;margin:0 2px}
+#steps li button{display:flex;align-items:center;gap:7px;border:0;background:transparent;padding:4px 7px;font-size:13.5px;color:var(--muted);border-radius:7px}
+#steps li button:hover{background:var(--soft);color:var(--blue)}
+#steps li i{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;border:1.5px solid #aab1cc;font:600 11.5px/1 ui-monospace,Menlo,monospace;font-style:normal}
+#steps li.done i{background:#00725e;border-color:#00725e;color:white;font-size:0}
+#steps li.done i:after{content:'✓';font-size:12px;line-height:1;margin-top:-1px}
+#steps li.current button{color:var(--blue);font-weight:600}
+#steps li.current i{background:var(--blue);border-color:var(--blue);color:white;font-size:11.5px}
+#steps li.current.done i:after{content:none}
+#standing:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:0 0 18px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:white;font-size:13.5px}
+#standing ol{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;list-style:none;margin:0;padding:0}
+#standing li{display:flex;align-items:center;gap:6px;color:var(--muted)}
+#standing li i{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1.5px solid #aab1cc;font:600 11px/1 ui-monospace,Menlo,monospace;font-style:normal}
+#standing li.done{color:var(--ink)}
+#standing li.done i{background:#00725e;border-color:#00725e;color:white}
+#standing li.part{color:var(--ink)}
+#standing li.part i{border-color:#9a4216;color:#9a4216}
+#standing li.next{color:var(--blue);font-weight:600}
+#standing li.next i{border-color:var(--blue)}
+#standing li.none i{border-style:dashed}
+#standing li small{color:var(--muted);font-weight:400}
+.standingNote{display:flex;flex-wrap:wrap;gap:4px 14px;flex:1 1 300px;color:var(--muted)}
+.standingNote span{margin-right:auto}
+.stepHint{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;flex:1 1 320px;font-size:13.5px;color:var(--muted)}
+.stepHint span{margin-right:auto;max-width:70ch}
+.stepHint .link{padding:3px 0;font-weight:550;white-space:nowrap}
+.stepLinks{display:flex;gap:4px 16px;flex-wrap:wrap}
+
+.item .metricName{color:var(--muted);font-size:13px;margin-left:auto;text-align:right}
+.trials summary span[title]{cursor:help}
+.termLink{border:0;background:transparent;padding:0;color:inherit;font:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+.startHow{display:flex;flex-wrap:wrap;gap:6px 22px;margin:26px 0 0;padding:0;list-style:none;counter-reset:how;font-size:13px;color:var(--muted)}
+.startHow li{counter-increment:how;display:flex;align-items:center;gap:7px}
+.startHow li:before{content:counter(how);display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--soft);color:var(--blue);font:600 11px/1 ui-monospace,Menlo,monospace}
+.startHow .link{font-size:13px;padding:0}
+.turnLinks{display:flex;flex-wrap:wrap;gap:4px 16px}
+@media(max-width:650px){
+  #help{padding:3px 7px}
+  .guideCards,.guideSplit{grid-template-columns:minmax(0,1fr)}
+  .guideWords{grid-template-columns:minmax(0,1fr)}
+  .guideWords dd{border-top:0;padding-top:0}
+  #steps:not([hidden]){padding:9px 10px}
+  #steps ol{width:100%;gap:0;justify-content:space-between}
+  #steps li+li:before{width:clamp(2px,1.25vw,8px);margin:0}
+  #steps li button{gap:4px;padding:7px 4px}
+  #steps li span{display:none}
+  #steps li.current span{display:inline}
+  .stepHint span{width:100%}
+}
+@media(max-width:359px){#steps li.current span{display:none}}
+.startHow li:last-child:before{content:none}
+.startHow li:last-child{margin-left:auto}
+.emptyRun .row{margin-top:12px}

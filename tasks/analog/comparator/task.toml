@@ -1,0 +1,50 @@
+# Task definition read by the harness. Models can read this file, never edit it.
+pdk = "sky130A"
+title = "StrongARM clocked comparator"
+short = "Comparator"
+hint = "Narrow the input pair, the tail and the output inverters to cut the energy per decision while the delay stays under 500 ps."
+
+[eval]
+cmd = "python3 /task/eval/run.py"
+timeout_s = 300
+
+[metrics]
+energy_fj = "energy per decision"
+delay_ps = "decision delay at 5 mV"
+edp = "energy times delay"
+decisions_ok = "correct decisions out of 8"
+offset_mv = "input offset"
+noise_uv = "input noise, RMS"
+area_um2 = "device area"
+illegal_lines = "netlist lines not allowed"
+
+[goals]
+delay_ps = "minimize"
+edp = "minimize"
+offset_mv = "minimize"
+noise_uv = "minimize"
+area_um2 = "minimize"
+
+[objective]
+metric = "energy_fj"    # worst-corner supply plus clock energy per decision
+direction = "minimize"
+
+[[constraints]]
+metric = "illegal_lines"
+max = 0
+
+[[constraints]]
+metric = "decisions_ok"
+min = 8
+
+[[constraints]]
+metric = "delay_ps"
+max = 500
+
+[[constraints]]
+metric = "offset_mv"    # the smallest input of the test is 5 mV
+max = 5
+
+[[constraints]]
+metric = "area_um2"
+max = 50

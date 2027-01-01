@@ -1,0 +1,12 @@
+* Starting design: five-transistor OTA with a PMOS input pair and an NMOS mirror load.
+* The testbench sinks 5 uA from ibias. XMB mirrors it into the tail device XMT.
+* The sizes on the .param line are the numbers `chip tune` searches. See design/tune.json.
+.subckt ota5t vinp vinn vout vdd vss ibias
+.param w1=8 l1=1 w3=4 l3=2 w5=8 l5=1
+XMB ibias ibias vdd  vdd sky130_fd_pr__pfet_01v8 w=4    l={l5}
+XMT tail  ibias vdd  vdd sky130_fd_pr__pfet_01v8 w={w5} l={l5}
+XM1 n1    vinp  tail vdd sky130_fd_pr__pfet_01v8 w={w1} l={l1}
+XM2 vout  vinn  tail vdd sky130_fd_pr__pfet_01v8 w={w1} l={l1}
+XM3 n1    n1    vss  vss sky130_fd_pr__nfet_01v8 w={w3} l={l3}
+XM4 vout  n1    vss  vss sky130_fd_pr__nfet_01v8 w={w3} l={l3}
+.ends ota5t

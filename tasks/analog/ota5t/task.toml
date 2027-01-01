@@ -1,0 +1,56 @@
+# Task definition read by the harness. Models can read this file, never edit it.
+pdk = "sky130A"
+title = "Five-transistor OTA"
+short = "5T OTA"
+hint = "Lengthen the mirror load and resize the input pair to raise bandwidth per milliamp while gain stays above 36 dB."
+
+[eval]
+cmd = "python3 /task/eval/run.py"
+timeout_s = 300
+
+# What a request can choose in this test.
+[test]
+load_pf = 1
+
+[metrics]
+fom = "bandwidth per supply current"
+gain_db = "low-frequency gain"
+ugb_mhz = "unity-gain bandwidth"
+pm_deg = "phase margin"
+power_uw = "power"
+area_um2 = "device area"
+illegal_lines = "netlist lines not allowed"
+
+[goals]
+power_uw = "minimize"
+ugb_mhz = "maximize"
+gain_db = "maximize"
+area_um2 = "minimize"
+
+[objective]
+metric = "fom"          # worst-corner UGB [MHz] * load [pF] / supply current [mA]
+direction = "maximize"
+
+[[constraints]]
+metric = "illegal_lines"
+max = 0
+
+[[constraints]]
+metric = "gain_db"
+min = 36
+
+[[constraints]]
+metric = "ugb_mhz"
+min = 3
+
+[[constraints]]
+metric = "pm_deg"
+min = 60
+
+[[constraints]]
+metric = "power_uw"
+max = 50
+
+[[constraints]]
+metric = "area_um2"
+max = 300

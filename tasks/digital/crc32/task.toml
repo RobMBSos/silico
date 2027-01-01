@@ -1,0 +1,32 @@
+# Task definition read by the harness. Models can read this file, never edit it.
+pdk = "sky130A"
+title = "CRC-32 register, one byte per clock"
+short = "CRC-32"
+hint = "Replace the 256-entry lookup with one XOR equation per next-state bit and share the common terms. Keep one byte per clock cycle."
+
+[eval]
+cmd = "python3 /task/eval/run.py"
+timeout_s = 900
+
+[metrics]
+adp = "area times delay"
+area_um2 = "cell area"
+delay_ns = "minimum clock period"
+cells = "standard cells"
+tests_passed = "functional tests passed"
+
+[goals]
+area_um2 = "minimize"
+delay_ns = "minimize"
+
+[objective]
+metric = "adp"          # cell area [um2] * minimum clock period [ns] / 1000
+direction = "minimize"
+
+[[constraints]]
+metric = "tests_passed"
+min = 1
+
+[[constraints]]
+metric = "delay_ns"
+max = 5

@@ -1,0 +1,38 @@
+name: Reproduce SKY130 results
+# Run only a reviewed default-branch revision on a disposable, isolated runner.
+# No pull requests, provider credentials, installs, artifact uploads or image pulls.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: [self-hosted, linux, ARM64, silico-eda]
+    timeout-minutes: 360
+    env:
+      CHIP_IMAGE: hpretl/iic-osic-tools@sha256:bc8a36ad88a3c9a8edf24cb4fa97141aaa570e1243be50b28eb90f980498e380
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check mapped logic, known faults and the nominal OTA in two simulators
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/silico-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          TEST_EDA=1 python3 -B -m unittest -v tests.test_count_proof
+          python3 -B scripts/check_counter.py --out "$base-counters"
+          python3 -B scripts/check_counter.py --verify "$base-counters"
+          python3 -B scripts/check_logic.py --out "$base-logic"
+          python3 -B scripts/check_logic.py --verify "$base-logic"
+          python3 -B scripts/check_simulators.py --out "$base-simulators"
+          python3 -B scripts/check_simulators.py --verify "$base-simulators"
+      - name: Reproduce three times with the installed image
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/silico-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          python3 -B scripts/release-check.py --out "$out" --repeat 3 --search
+          python3 -B scripts/release-check.py --verify "$out"
+          cat "$out/report.md" >> "$GITHUB_STEP_SUMMARY"

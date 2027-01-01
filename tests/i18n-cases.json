@@ -1,0 +1,137 @@
+{
+ "about": "One small phrase table and what it must give. The Python and the page translator both run these, so they cannot drift apart.",
+ "phrases": {
+  "Runs": "Ejecuciones",
+  "Layout": "Layout",
+  "Kept": "Conservado",
+  "pass": "correcto",
+  "Stop": "Detener",
+  "The die passes": "El dado pasa",
+  "{0} of {1} checks pass": "{0} de {1} comprobaciones correctas",
+  "Next · {0} →": "Siguiente · {0} →",
+  "Replace {0} in {1}?": "¿Sustituir {0} en {1}?",
+  "{1} wins over {0} here": "Aquí {1} gana a {0}",
+  "Status: {0}": "Estado: {0}",
+  "Status: {0} (final)": "Estado final: {0}",
+  "A step is running. Wait for it to finish.": "Hay un paso en marcha. Espera a que termine.",
+  "Price (USD)": "Precio (USD)",
+  "What [is] this? *really*": "¿Qué es esto?",
+  "Compare {0}": "Comparar {0}",
+  "Supply rejection": "Rechazo de la alimentación",
+  "Ripple shows at the output.": "El rizado aparece en la salida."
+ },
+ "cases": [
+  [
+   "Runs",
+   "Ejecuciones"
+  ],
+  [
+   "  Runs \n",
+   "  Ejecuciones \n"
+  ],
+  [
+   "runs",
+   null
+  ],
+  [
+   "Layout",
+   "Layout"
+  ],
+  [
+   "12 of 19 checks pass",
+   "12 de 19 comprobaciones correctas"
+  ],
+  [
+   "The die passes · 10 of 10 checks pass · 15 min 46 s",
+   "El dado pasa · 10 de 10 comprobaciones correctas · 15 min 46 s"
+  ],
+  [
+   "Next · Runs →",
+   "Siguiente · Ejecuciones →"
+  ],
+  [
+   "Next · mul16 →",
+   "Siguiente · mul16 →"
+  ],
+  [
+   "Replace OTA in My project?",
+   "¿Sustituir OTA en My project?"
+  ],
+  [
+   "Kept wins over Stop here",
+   "Aquí Conservado gana a Detener"
+  ],
+  [
+   "Detener wins over Runs here",
+   "Aquí Detener gana a Ejecuciones"
+  ],
+  [
+   "Status: Kept",
+   "Estado: Conservado"
+  ],
+  [
+   "Status: Kept (final)",
+   "Estado final: Conservado"
+  ],
+  [
+   "Status: unknown thing",
+   "Estado: unknown thing"
+  ],
+  [
+   "A step is running.\n   Wait for it to finish.",
+   "Hay un paso en marcha. Espera a que termine."
+  ],
+  [
+   "Runs\nKept\nnothing known",
+   "Ejecuciones\nConservado\nnothing known"
+  ],
+  [
+   "Price (USD)",
+   "Precio (USD)"
+  ],
+  [
+   "What [is] this? *really*",
+   "¿Qué es esto?"
+  ],
+  [
+   "What is this? really",
+   null
+  ],
+  [
+   "12.5 · 3 ns",
+   null
+  ],
+  [
+   "",
+   null
+  ],
+  [
+   "42",
+   null
+  ],
+  [
+   "mul16 · 7f3a",
+   null
+  ],
+  [
+   "Supply rejection: Ripple shows at the output.",
+   "Rechazo de la alimentación: El rizado aparece en la salida."
+  ],
+  [
+   "Supply rejection: 36 dB",
+   "Rechazo de la alimentación: 36 dB"
+  ],
+  [
+   "Compare Runs",
+   "Comparar Ejecuciones"
+  ],
+  [
+   "Compare the input pair against a wider one and report the gain",
+   null
+  ],
+  [
+   "Note: nothing here",
+   null
+  ]
+ ]
+}

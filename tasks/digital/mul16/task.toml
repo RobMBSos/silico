@@ -1,0 +1,17 @@
+pdk = "sky130A"
+
+[eval]
+cmd = "python3 /task/eval/run.py"
+timeout_s = 900
+
+[objective]
+metric = "adp"          # cell area [um2] * minimum clock period [ns] / 1000
+direction = "minimize"
+
+[[constraints]]
+metric = "tests_passed"
+min = 1
+
+[[constraints]]
+metric = "latency_cycles"
+max = 8

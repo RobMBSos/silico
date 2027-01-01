@@ -1,0 +1,42 @@
+pdk = "ihp-sg13g2"
+
+[eval]
+cmd = "python3 /task/eval/run.py"
+timeout_s = 600
+
+# Radar targets: NF <= 3.0 dB, S21 >= 18 dB, 50 ohm match, Pdc <= 20 mW at 2.0 V.
+[objective]
+metric = "nf_db"        # worst-case noise figure, 24.0-24.25 GHz
+direction = "minimize"
+
+[[constraints]]
+metric = "illegal_lines"
+max = 0
+
+[[constraints]]
+metric = "s21_db"
+min = 18
+
+[[constraints]]
+metric = "s11_db"
+max = -10
+
+[[constraints]]
+metric = "s22_db"
+max = -10
+
+[[constraints]]
+metric = "pdc_mw"
+max = 20.0
+
+[[constraints]]
+metric = "mu"           # Edwards-Sinclair stability factor, 0.1-100 GHz, must exceed 1
+min = 1.0
+
+[[constraints]]
+metric = "l_total_nh"   # total inductance, a proxy for chip area
+max = 2
+
+[[constraints]]
+metric = "nf_db"
+max = 3.0

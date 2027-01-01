@@ -1,0 +1,49 @@
+* OTA as a unity-gain buffer: slew rate, supply rejection and noise.
+* @CORNER@ and @TEMP@ are filled in by run.py. Same supply, bias and load as the task.
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice @CORNER@
+.include /task/design/ota.spice
+.temp @TEMP@
+
+Vdd  vdd  0 dc 1.8 ac 1
+Vss  vss  0 0
+Ib   vdd  ibias 10u
+* DC and small signal sit at the task's 0.9 V common mode. The step is 0.4 V around it.
+Vin  vinp 0 dc 0.9 ac 0 pulse(0.7 1.1 5u 1n 1n 25u 60u)
+CL   vout 0 2p
+Xdut vinp vout vout vdd vss ibias ota
+
+.control
+set num_threads=1
+set wr_singlescale
+* Input-referred noise from 10 Hz to 1 MHz.
+noise v(vout) Vin dec 50 10 1Meg
+setplot noise1
+wrdata @RUN@_noise.txt inoise_spectrum onoise_spectrum
+setplot noise2
+echo METRIC inoise_total $&inoise_total
+* Slew rate: slope between 20 % and 80 % of the step, rising and falling.
+tran 2n 60u
+meas tran r20 when v(vout)=0.78 rise=1
+meas tran r80 when v(vout)=1.02 rise=1
+meas tran f80 when v(vout)=1.02 fall=1
+meas tran f20 when v(vout)=0.78 fall=1
+meas tran vhigh find v(vout) at=29u
+meas tran vlow find v(vout) at=59u
+echo METRIC r20 $&r20
+echo METRIC r80 $&r80
+echo METRIC f80 $&f80
+echo METRIC f20 $&f20
+echo METRIC vhigh $&vhigh
+echo METRIC vlow $&vlow
+* Supply rejection at 1 kHz: gain from the input over gain from vdd.
+ac dec 10 10 10Meg
+meas ac sup_db find vdb(vout) at=1k
+echo METRIC sup_db $&sup_db
+alter Vdd ac = 0
+alter Vin ac = 1
+ac dec 10 10 10Meg
+meas ac sig_db find vdb(vout) at=1k
+echo METRIC sig_db $&sig_db
+quit
+.endc
+.end

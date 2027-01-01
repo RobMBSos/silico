@@ -1,0 +1,8 @@
+{
+  "parameters": [
+    {"name": "XLb", "file": "lna24.spice", "key": "l", "on": ["XLb"], "min": 0.4, "max": 0.56, "step": 0.001},
+    {"name": "XLe", "file": "lna24.spice", "key": "l", "on": ["XLe"], "min": 0.01, "max": 0.04, "step": 0.001},
+    {"name": "XLc", "file": "lna24.spice", "key": "l", "on": ["XLc"], "min": 0.58, "max": 0.74, "step": 0.001},
+    {"name": "XRB", "file": "lna24.spice", "key": "l", "on": ["XRB"], "min": 8, "max": 10, "step": 0.01}
+  ]
+}

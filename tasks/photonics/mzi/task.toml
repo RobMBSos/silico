@@ -1,0 +1,25 @@
+pdk = "SiEPIC EBeam · UBC"
+
+[eval]
+cmd = "python /task/eval/run.py"
+timeout_s = 300
+
+[objective]
+metric = "contrast_db"
+direction = "maximize"
+
+[[constraints]]
+metric = "layout_connected"
+min = 1
+
+[[constraints]]
+metric = "insertion_loss_db"
+max = 1.5
+
+[[constraints]]
+metric = "contrast_db"
+min = 10
+
+[[constraints]]
+metric = "min_bend_radius_um"
+min = 5

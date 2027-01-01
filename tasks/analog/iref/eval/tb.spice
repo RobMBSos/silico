@@ -1,0 +1,31 @@
+* Fixed transient testbench. run.py fills in @CORNER@ and @TEMP@.
+* Lines that start with METRIC are read by eval/run.py.
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice @CORNER@
+.include /task/design/iref.spice
+.temp @TEMP@
+
+* The supply ramps from 0 V, so the reference has to start by itself.
+* It then holds 1.6 V, 1.8 V and 2.0 V for about 20 us each.
+Vdd  vdd  0 pwl(0 0 10u 1.6 30u 1.6 32u 1.8 50u 1.8 52u 2.0 70u 2.0)
+Vss  vss  0 0
+* The output current flows out of iout into a load held at 0.9 V.
+Vout iout 0 0.9
+Xdut iout vdd vss iref
+
+.control
+* One thread per run: the evaluator runs the corners side by side.
+set num_threads=1
+tran 50n 70u
+meas tran i16 find i(Vout) at=29.5u
+meas tran i18early find i(Vout) at=45u
+meas tran i18 find i(Vout) at=49.5u
+meas tran i20 find i(Vout) at=69.5u
+meas tran isupply find i(Vdd) at=49.5u
+echo METRIC i16 $&i16
+echo METRIC i18early $&i18early
+echo METRIC i18 $&i18
+echo METRIC i20 $&i20
+echo METRIC isupply $&isupply
+quit
+.endc
+.end

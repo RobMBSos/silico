@@ -1,0 +1,10 @@
+* Baseline: five-transistor OTA, NMOS input pair, PMOS mirror load.
+* ibias receives 10 uA from the testbench.
+.subckt ota vinp vinn vout vdd vss ibias
+XMB ibias ibias vss  vss sky130_fd_pr__nfet_01v8 w=2  l=1
+XMT tail  ibias vss  vss sky130_fd_pr__nfet_01v8 w=4  l=1
+XM1 n1    vinp  tail vss sky130_fd_pr__nfet_01v8 w=20 l=1
+XM2 vout  vinn  tail vss sky130_fd_pr__nfet_01v8 w=20 l=1
+XM3 n1    n1    vdd  vdd sky130_fd_pr__pfet_01v8 w=8  l=2
+XM4 vout  n1    vdd  vdd sky130_fd_pr__pfet_01v8 w=8  l=2
+.ends ota

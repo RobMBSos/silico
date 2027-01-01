@@ -1,0 +1,56 @@
+* Fixed testbench. run.py fills in @CORNER@, @TEMP@ and @LOAD@ (pF).
+* Lines that start with METRIC are read by eval/run.py.
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice @CORNER@
+.include /task/design/miller.spice
+.temp @TEMP@
+
+Vss  vss  0 0
+
+* Copy 1, open loop: operating point, supply current and AC response.
+Vdd  vdd  0 1.8
+Ib   vdd  ibias 10u
+Vin  vinp 0 dc 0.9 ac 1
+* DC: unity feedback through Lfb sets the operating point. AC: the loop is open.
+Lfb  vout vinn 1G
+Cfb  vinn 0    1G
+CL   vout 0    @LOAD@p
+Xdut vinp vinn vout vdd vss ibias miller
+
+* Copy 2, unity-gain buffer: 0.8 V to 1.2 V step and back for the slew rate.
+Vdd2 vdd2 0 1.8
+Ib2  vdd2 ib2 10u
+Vst  sin  0 dc 0.9 pulse(0.8 1.2 1u 1n 1n 3u 8u)
+CL2  sout 0 @LOAD@p
+Xbuf sin sout sout vdd2 vss ib2 miller
+
+.control
+* One thread per run: the evaluator runs the corners side by side.
+set num_threads=1
+op
+let idd = -i(Vdd)
+echo METRIC idd $&idd
+echo METRIC vout_dc $&v(vout)
+ac dec 50 1 10G
+meas ac gain_db find vdb(vout) at=1
+echo METRIC gain_db $&gain_db
+meas ac ugb when vdb(vout)=0 fall=1
+echo METRIC ugb $&ugb
+let ph = cph(v(vout))
+meas ac phase_rad find ph at=ugb
+echo METRIC phase_rad $&phase_rad
+tran 2n 7u
+meas tran tr1 when v(sout)=0.9 rise=1
+meas tran tr2 when v(sout)=1.1 rise=1
+meas tran tf1 when v(sout)=1.1 fall=1
+meas tran tf2 when v(sout)=0.9 fall=1
+let slew_rise = 0.2 / (tr2 - tr1)
+let slew_fall = 0.2 / (tf2 - tf1)
+echo METRIC slew_rise $&slew_rise
+echo METRIC slew_fall $&slew_fall
+meas tran high find v(sout) at=3.9u
+meas tran low find v(sout) at=6.9u
+echo METRIC high $&high
+echo METRIC low $&low
+quit
+.endc
+.end

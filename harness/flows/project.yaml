@@ -1,0 +1,7 @@
+schema: project/v1
+name: mul16
+top: mul16
+sources: [rtl/mul16.v]
+clocks: [{port: clk, period_ns: 20}]
+resets: [{port: rst, active: high, sync: true}]
+tech: ihp-sg13g2

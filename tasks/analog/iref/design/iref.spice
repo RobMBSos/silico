@@ -1,0 +1,19 @@
+* Starting design: beta-multiplier (self-biased) current reference with a startup circuit.
+* XM2 is four times as wide as XM1 and has the resistor XR1 in its source. The PMOS mirror
+* XM3/XM4 forces equal currents, so the current settles where XR1 drops the difference
+* between the two gate-source voltages. XM5 copies the current to iout m5 times.
+* Startup: XMS1 is a weak pull-up on st. While the reference is off, na is low, st rises
+* and XMS3 pulls nb down, which starts the mirror. Once na is up, XMS2 holds st low.
+* The sizes on the .param line are the numbers `chip tune` searches. See design/tune.json.
+.subckt iref iout vdd vss
+.param w1=2 l1=2 w2=8 w3=4 l3=2 l4=3.4 l5=20 m5=1
+XM1  na   na  vss vss sky130_fd_pr__nfet_01v8 w={w1} l={l1}
+XM2  nb   na  ns  vss sky130_fd_pr__nfet_01v8 w={w2} l={l1}
+XR1  ns   vss vss     sky130_fd_pr__res_xhigh_po_0p35 l={l4}
+XM3  na   nb  vdd vdd sky130_fd_pr__pfet_01v8 w={w3} l={l3}
+XM4  nb   nb  vdd vdd sky130_fd_pr__pfet_01v8 w={w3} l={l3}
+XM5  iout nb  vdd vdd sky130_fd_pr__pfet_01v8 w={w3} l={l3} m={m5}
+XMS1 st   vss vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l={l5}
+XMS2 st   na  vss vss sky130_fd_pr__nfet_01v8 w=4    l=0.5
+XMS3 nb   st  vss vss sky130_fd_pr__nfet_01v8 w=0.5  l=1
+.ends iref

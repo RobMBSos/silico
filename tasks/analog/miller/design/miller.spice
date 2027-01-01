@@ -1,0 +1,19 @@
+* Starting design: two-stage Miller-compensated op-amp.
+* First stage: NMOS input pair XM1/XM2 with a PMOS mirror load XM3/XM4.
+* Second stage: PMOS common-source XM6 with an NMOS current-source load XM7.
+* XCC and the nulling resistor XRZ compensate the loop from the first-stage output to vout.
+* The testbench sources 10 uA into ibias. XMB mirrors it into XMT and XM7.
+* The sizes on the .param line are the numbers `chip tune` searches. See design/tune.json.
+.subckt miller vinp vinn vout vdd vss ibias
+.param w1=4 l1=1 w3=4 l3=1 w5=4 w6=16 w7=8 w8=20 l9=4
+XMB ibias ibias vss  vss sky130_fd_pr__nfet_01v8 w=2    l=1
+XMT tail  ibias vss  vss sky130_fd_pr__nfet_01v8 w={w5} l=1
+XM1 n1    vinn  tail vss sky130_fd_pr__nfet_01v8 w={w1} l={l1}
+XM2 n2    vinp  tail vss sky130_fd_pr__nfet_01v8 w={w1} l={l1}
+XM3 n1    n1    vdd  vdd sky130_fd_pr__pfet_01v8 w={w3} l={l3}
+XM4 n2    n1    vdd  vdd sky130_fd_pr__pfet_01v8 w={w3} l={l3}
+XM6 vout  n2    vdd  vdd sky130_fd_pr__pfet_01v8 w={w6} l={l3}
+XM7 vout  ibias vss  vss sky130_fd_pr__nfet_01v8 w={w7} l=1
+XRZ n2    nz    vss  sky130_fd_pr__res_xhigh_po_0p35 l={l9}
+XCC nz    vout  sky130_fd_pr__cap_mim_m3_1 w={w8} l=20
+.ends miller

@@ -1,0 +1,17 @@
+* 10 GHz class AB.
+.subckt pa rfin rfout vdd vss
+XRB vdd vb vss rhigh w=1u l=8.5u m=1 b=0
+XMB vb vb vss vss sg13_lv_nmos w=3.5u l=0.13u ng=2 m=1
+XRG vb g1 vss rppd w=1u l=13.6u m=1 b=0
+XCin rfin gi cap_cmim w=15u l=15u m=2
+XLg gi g1 ind l=3.72n
+XCg g1 vss cap_cmim w=2.18u l=2.18u m=1
+XM1 dx g1 vss vss sg13_lv_nmos w=42.8u l=0.13u ng=11 m=1
+XM2 d1 vdd dx vss sg13_lv_nmos w=65.4u l=0.13u ng=16 m=1
+XLx dx xt ind l=3.03n
+XCx xt vss cap_cmim w=45u l=45u m=2
+XLd vdd d1 ind l=1.76n
+XCo d1 rfout cap_cmim w=9u l=9u m=1
+XC2 rfout h2 cap_cmim w=5.45124u l=5.45124u m=1
+XL2 h2 vss ind l=1.4n
+.ends pa

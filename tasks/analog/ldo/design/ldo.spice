@@ -1,0 +1,15 @@
+* Starting design: low-dropout regulator with a PMOS pass device and a five-transistor error amplifier.
+* XMP is the pass device from vin to vout. The error amplifier compares fb with vref:
+* when fb rises above vref, the mirror XM3/XM4 pulls the pass gate up and vout falls.
+* The testbench connects fb to vout and sources 10 uA into ibias. XMB mirrors it into the tail XMT.
+* The sizes on the .param line are the numbers `chip tune` searches. See design/tune.json.
+.subckt ldo vin vout fb vref ibias vss
+.param w1=4 l1=0.5 w3=4 l3=0.5 w5=4 m1=120
+XMB ibias ibias vss  vss sky130_fd_pr__nfet_01v8 w=2    l=1
+XMT tail  ibias vss  vss sky130_fd_pr__nfet_01v8 w={w5} l=1
+XM1 gate  vref  tail vss sky130_fd_pr__nfet_01v8 w={w1} l={l1}
+XM2 n1    fb    tail vss sky130_fd_pr__nfet_01v8 w={w1} l={l1}
+XM3 gate  n1    vin  vin sky130_fd_pr__pfet_01v8 w={w3} l={l3}
+XM4 n1    n1    vin  vin sky130_fd_pr__pfet_01v8 w={w3} l={l3}
+XMP vout  gate  vin  vin sky130_fd_pr__pfet_01v8 w=5 l=0.15 m={m1}
+.ends ldo

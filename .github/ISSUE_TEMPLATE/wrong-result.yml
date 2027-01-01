@@ -1,0 +1,84 @@
+name: Wrong pass or measurement
+description: A bad design passes, a good one fails, or a number is wrong.
+labels: [evaluator]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The evaluator decides which designs are kept, so these reports matter most.
+
+        Issues are public, and an edit can leave the earlier text in the history. Use an included example or a small design you may publish. **Never paste** an employer's or customer's circuit, files or numbers covered by a foundry agreement, credentials, account names or private paths. Do not attach raw logs or run folders.
+
+        If a design also writes outside its folder, changes the evaluator or runs commands on the host, stop here and follow `SECURITY.md`.
+  - type: input
+    id: task
+    attributes:
+      label: Public example
+      description: The exact name from uv run chip tasks. For the demo, write demo and the design file.
+      placeholder: analog/ota
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of problem
+      options:
+        - A wrong or unrealistic design passes
+        - A correct design fails
+        - A number is wrong
+        - The result changes between runs
+    validations:
+      required: true
+  - type: input
+    id: check
+    attributes:
+      label: Check or measurement that is wrong
+      description: The name of the metric or limit in the result.
+      placeholder: tests_passed
+    validations:
+      required: true
+  - type: textarea
+    id: design
+    attributes:
+      label: Smallest change that shows it
+      description: The change to the example's file under design/, or write unchanged. If you found it in a private design, rebuild the fault here with invented names and values.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected verdict and how you know
+      description: Pass, fail or the value you expect. Support it with a hand calculation, another simulator, a public manual or a paper. Say if it is an estimate.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Actual verdict
+      description: From uv run chip eval TASK --json, paste only task, passed, failed, score, metrics and image_id. Leave out log, which holds a path on your computer, and log_tail, which holds raw log lines. CONTRIBUTING.md has a command that does this.
+      render: json
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and download checksum
+      description: Output of uv run chip --version, and the SHA-256 of the ZIP or wheel from shasum -a 256 FILE. For a clone, give the public commit.
+    validations:
+      required: true
+  - type: input
+    id: tools
+    attributes:
+      label: Tool versions
+      description: The image_id above covers the tool container. Add the processor type, the simulator version for the demo, and any CHIP_IMAGE you set. For a private registry, write private image and not its address.
+      placeholder: ARM64, default image
+    validations:
+      required: true
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Before you submit
+      options:
+        - label: I read every field and attachment. They contain nothing private, and I may publish them.
+          required: true

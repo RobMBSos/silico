@@ -1,0 +1,12 @@
+{
+ "parameters": [
+  {"name": "w1", "file": "ringosc.spice", "min": 0.42, "max": 4, "step": 0.01, "log": true},
+  {"name": "w2", "file": "ringosc.spice", "min": 0.42, "max": 8, "step": 0.01, "log": true},
+  {"name": "w3", "file": "ringosc.spice", "min": 0.42, "max": 4, "step": 0.01, "log": true},
+  {"name": "w4", "file": "ringosc.spice", "min": 0.42, "max": 8, "step": 0.01, "log": true},
+  {"name": "l3", "file": "ringosc.spice", "min": 0.15, "max": 1, "step": 0.05, "log": true},
+  {"name": "w5", "file": "ringosc.spice", "min": 0.5, "max": 8, "step": 0.01, "log": true},
+  {"name": "w7", "file": "ringosc.spice", "min": 0.42, "max": 2, "step": 0.01, "log": true},
+  {"name": "w8", "file": "ringosc.spice", "min": 0.42, "max": 4, "step": 0.01, "log": true}
+ ]
+}

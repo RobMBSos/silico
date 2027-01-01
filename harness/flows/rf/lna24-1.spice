@@ -1,0 +1,18 @@
+* SG13G2 24 GHz bipolar cascode.
+.subckt lna rfin rfout vdd vss
+XRB vdd vb vss rppd w=2u l=8.3u m=1 b=0
+XQB vb vb vss vss npn13G2 Nx=1
+XCB vb vss cap_cmim w=30u l=30u m=1
+XRG vb b1 vss rhigh w=0.5u l=1u m=1 b=0
+XCin rfin bi cap_cmim w=30u l=30u m=1
+XLb bi b1 ind l=0.473n
+XQ1 c1 b1 e1 vss npn13G2 Nx=9
+XLe e1 vss ind l=0.018n
+XR1 vdd b2 vss rhigh w=0.5u l=2u m=1 b=0
+XR2 b2 vss vss rhigh w=0.5u l=8u m=1 b=0
+XC2 b2 vss cap_cmim w=35u l=35u m=1
+XQ2 c2 b2 c1 vss npn13G2 Nx=10
+XLc vdd c2 ind l=0.68n
+XRp vdd c2 vss rppd w=1u l=7.5u m=1 b=0
+XCo c2 rfout cap_cmim w=5.3u l=5.3u m=1
+.ends lna

@@ -1,0 +1,53 @@
+# Task definition read by the harness. Models can read this file, never edit it.
+pdk = "sky130A"
+title = "Beta-multiplier current reference"
+short = "Current reference"
+hint = "Lengthen the mirror devices or add cascodes so the output moves less when the supply goes from 1.6 V to 2.0 V."
+
+[eval]
+cmd = "python3 /task/eval/run.py"
+timeout_s = 300
+
+# What a request can choose in this test. The limits of iout_ua and power_uw move with it.
+[test]
+iout_ua = 5
+
+[metrics]
+supply_pct = "current change, 1.6 V to 2.0 V"
+iout_ua = "output current at tt, 27 C, 1.8 V"
+temp_pct = "current change, -40 C to 125 C"
+process_pct = "current spread over process corners"
+power_uw = "power at 1.8 V"
+area_um2 = "device area"
+illegal_lines = "netlist lines not allowed"
+
+[goals]
+temp_pct = "minimize"
+process_pct = "minimize"
+power_uw = "minimize"
+area_um2 = "minimize"
+
+[objective]
+metric = "supply_pct"   # worst-corner change of the output current over the supply range
+direction = "minimize"
+
+[[constraints]]
+metric = "illegal_lines"
+max = 0
+
+[[constraints]]
+metric = "iout_ua"
+min = 4
+max = 6
+
+[[constraints]]
+metric = "temp_pct"
+max = 120
+
+[[constraints]]
+metric = "power_uw"
+max = 60
+
+[[constraints]]
+metric = "area_um2"
+max = 500

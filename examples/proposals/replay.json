@@ -1,0 +1,35 @@
+{
+  "synthetic": false,
+  "task": "mul16",
+  "about": "Four proposals fixed before evaluation. The expected decisions were recorded after the first run. Replay uses no provider.",
+  "proposals": [
+    {
+      "files": {
+        "design/mul16.v": "1.v"
+      },
+      "reply": "HYPOTHESIS: Selecting 0, a, 2a or 3a for each pair of multiplier bits gives eight simple rows, and the area saved in the selectors and adders should outweigh the cost of computing 3a in the first of two balanced pipeline stages.",
+      "expect": "keep"
+    },
+    {
+      "files": {
+        "design/mul16.v": "2.v"
+      },
+      "reply": "HYPOTHESIS: Radix-4 Booth recoding driven directly from the inputs, with three register ranks and the final sum finished in pieces, should shorten the clock period by more than the added flip-flops increase the area.",
+      "expect": "discard"
+    },
+    {
+      "files": {
+        "design/mul16.v": "3.v"
+      },
+      "reply": "HYPOTHESIS: Radix-8 Booth recoding leaves only six rows, so a single register rank placed after the first compression level should give a small enough area to compensate for a longer clock period.",
+      "expect": "keep"
+    },
+    {
+      "files": {
+        "design/mul16.v": "4.v"
+      },
+      "reply": "HYPOTHESIS: Recoding the multiplier into the digits -1, 0, 1 and 2 with a fast carry chain should remove both the 3a adder and the XOR gate in every Booth row bit, which should lower area without lengthening the first of two pipeline stages.",
+      "expect": "discard"
+    }
+  ]
+}

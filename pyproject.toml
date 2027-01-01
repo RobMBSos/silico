@@ -1,0 +1,32 @@
+[project]
+name = "chip-harness"
+version = "0.4.0b1"
+license = "Apache-2.0"
+license-files = ["LICENSE", "THIRD_PARTY.md"]
+description = "Local chip design experiments with fixed evaluators, reproducible comparisons and checked layouts"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.2"]
+
+[project.scripts]
+chip = "harness.cli:main"
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build]
+dev-mode-dirs = ["."]
+
+# The hook supplies every other member from the reviewed source list.
+[tool.hatch.build.targets.wheel]
+only-include = ["harness/__init__.py"]
+
+[tool.hatch.build.targets.sdist]
+only-include = ["pyproject.toml"]
+
+[tool.hatch.build.hooks.custom]
+path = "scripts/hatch_build.py"

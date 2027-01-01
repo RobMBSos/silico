@@ -1,0 +1,36 @@
+* OTA output swing: open-loop gain against the DC output voltage.
+* @CORNER@ and @TEMP@ are filled in by run.py. Same supply, bias and load as the task.
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice @CORNER@
+.include /task/design/ota.spice
+.temp @TEMP@
+
+Vdd  vdd  0 1.8
+Vss  vss  0 0
+Ib   vdd  ibias 10u
+Vcm  vinn 0 0.9
+* DC: an ideal servo moves vinp by a few millivolts so that vout sits at Vset, while
+* both inputs stay at the 0.9 V common mode. AC: Lfb and Cfb open the loop.
+Vset set  0 0.9
+Eerr err  0 set vout 1
+Lfb  err  x 1G
+Cfb  x    0 1G
+Edc  p    vinn x 0 1
+Vac  vinp p dc 0 ac 1
+CL   vout 0 2p
+Xdut vinp vinn vout vdd vss ibias ota
+
+.control
+set num_threads=1
+let target = 0.02
+while target < 1.785
+  alter Vset dc = $&target
+  op
+  let vdc = v(vout)
+  ac lin 1 1 1
+  let gain = vm(vout)
+  echo SWING $&op.vdc $&gain
+  let target = target + 0.01
+end
+quit
+.endc
+.end

@@ -1,0 +1,36 @@
+* OTA open-loop AC testbench. @CORNER@ and @TEMP@ are filled in by run.py.
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice @CORNER@
+.include /task/design/ota.spice
+.temp @TEMP@
+
+Vdd  vdd  0 1.8
+Vss  vss  0 0
+Ib   vdd  ibias 10u
+Vin  vinp 0 dc 0.9 ac 1
+* DC: unity feedback through Lfb sets the operating point. AC: the loop is open.
+Lfb  vout vinn 1G
+Cfb  vinn 0    1G
+CL   vout 0    2p
+Xdut vinp vinn vout vdd vss ibias ota
+
+.control
+op
+let idd = -i(Vdd)
+echo METRIC idd $&idd
+let iin = -i(Vin)
+echo METRIC iin $&iin
+echo METRIC vbias $&v(ibias)
+echo METRIC vout_dc $&v(vout)
+ac dec 50 1 10G
+meas ac gain_db find vdb(vout) at=1
+echo METRIC gain_db $&gain_db
+meas ac ugb when vdb(vout)=0 fall=1
+echo METRIC ugb $&ugb
+let ph = cph(v(vout))
+meas ac phase_dc_rad find ph at=1
+echo METRIC phase_dc_rad $&phase_dc_rad
+meas ac phase_rad find ph at=ugb
+echo METRIC phase_rad $&phase_rad
+quit
+.endc
+.end

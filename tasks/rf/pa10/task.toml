@@ -1,0 +1,42 @@
+pdk = "ihp-sg13g2"
+
+[eval]
+cmd = "python3 /task/eval/run.py"
+timeout_s = 900
+
+# Radar targets: Pout >= 0 dBm, large-signal gain >= 10 dB, Pdc <= 3 mW at 1.2 V.
+[objective]
+metric = "pae_pct"      # worst-case power-added efficiency at Pin = -10 dBm, 10 GHz
+direction = "maximize"
+
+[[constraints]]
+metric = "illegal_lines"
+max = 0
+
+[[constraints]]
+metric = "pout_dbm"     # at Pin = -10 dBm, so this also means gain >= 10 dB
+min = 0
+
+[[constraints]]
+metric = "pdc_mw"
+max = 3.0
+
+[[constraints]]
+metric = "settle_pct"  # supply power drift between adjacent ten-cycle windows
+max = 1.0
+
+[[constraints]]
+metric = "s11_db"
+max = -10
+
+[[constraints]]
+metric = "mu"           # small-signal stability factor, 0.1-20 GHz
+min = 1.0
+
+[[constraints]]
+metric = "h2_dbc"       # second harmonic at the load
+max = -20
+
+[[constraints]]
+metric = "l_total_nh"
+max = 12

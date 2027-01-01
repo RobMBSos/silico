@@ -1,0 +1,10 @@
+{
+ "parameters": [
+  {"name": "w1", "file": "ldo.spice", "min": 2, "max": 16, "step": 0.05, "log": true},
+  {"name": "l1", "file": "ldo.spice", "min": 0.3, "max": 2, "step": 0.05, "log": true},
+  {"name": "w3", "file": "ldo.spice", "min": 2, "max": 16, "step": 0.05, "log": true},
+  {"name": "l3", "file": "ldo.spice", "min": 0.3, "max": 2, "step": 0.05, "log": true},
+  {"name": "w5", "file": "ldo.spice", "min": 1, "max": 6, "step": 0.05, "log": true},
+  {"name": "m1", "file": "ldo.spice", "min": 60, "max": 240, "step": 1, "log": true}
+ ]
+}

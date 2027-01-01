@@ -1,0 +1,23 @@
+* Starting design: StrongARM clocked comparator.
+* clk low: XP1 to XP4 precharge the latch nodes xn, xp and the pair drains to vdd. Both outputs are low.
+* clk high: the tail XMT turns on, the input pair XM1/XM2 discharges its drains at different
+* rates and the cross-coupled latch XM3 to XM6 resolves. outp goes high when inp is above inn.
+* The sizes on the .param line are the numbers `chip tune` searches. See design/tune.json.
+.subckt comparator inp inn clk outp outn vdd vss
+.param w1=4 w2=2 w3=2 w4=4 w5=1 w6=1 w7=2
+XMT tail clk  vss  vss sky130_fd_pr__nfet_01v8 w={w4} l=0.15
+XM1 dn   inp  tail vss sky130_fd_pr__nfet_01v8 w={w1} l=0.15
+XM2 dp   inn  tail vss sky130_fd_pr__nfet_01v8 w={w1} l=0.15
+XM3 xn   xp   dn   vss sky130_fd_pr__nfet_01v8 w={w2} l=0.15
+XM4 xp   xn   dp   vss sky130_fd_pr__nfet_01v8 w={w2} l=0.15
+XM5 xn   xp   vdd  vdd sky130_fd_pr__pfet_01v8 w={w3} l=0.15
+XM6 xp   xn   vdd  vdd sky130_fd_pr__pfet_01v8 w={w3} l=0.15
+XP1 xn   clk  vdd  vdd sky130_fd_pr__pfet_01v8 w={w5} l=0.15
+XP2 xp   clk  vdd  vdd sky130_fd_pr__pfet_01v8 w={w5} l=0.15
+XP3 dn   clk  vdd  vdd sky130_fd_pr__pfet_01v8 w={w5} l=0.15
+XP4 dp   clk  vdd  vdd sky130_fd_pr__pfet_01v8 w={w5} l=0.15
+XI1 outp xn   vss  vss sky130_fd_pr__nfet_01v8 w={w6} l=0.15
+XI2 outp xn   vdd  vdd sky130_fd_pr__pfet_01v8 w={w7} l=0.15
+XI3 outn xp   vss  vss sky130_fd_pr__nfet_01v8 w={w6} l=0.15
+XI4 outn xp   vdd  vdd sky130_fd_pr__pfet_01v8 w={w7} l=0.15
+.ends comparator

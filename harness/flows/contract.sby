@@ -1,0 +1,13 @@
+[options]
+mode prove
+
+[engines]
+abc pdr
+
+[script]
+read -formal -sv mul16.v contract.sv
+prep -top contract -flatten
+
+[files]
+rtl/mul16.v
+contract.sv

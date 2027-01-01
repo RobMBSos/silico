@@ -1,0 +1,39 @@
+* PA small-signal testbench: input match and stability.
+.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib @MOS@
+.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib res_typ
+.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerCAP.lib cap_typ
+.temp @TEMP@
+
+.subckt ind a b l=1n
+L1 a x {l}
+* Series metal loss plus a parallel loss across L. Q peaks at 10 GHz.
+R1 x b {2*3.14159265*10e9*l/20}
+Rp a x {2*3.14159265*10e9*l*20}
+.ends ind
+
+.include /task/design/pa10.spice
+
+Vdd vdd 0 1.2
+Vp1 rfin  0 dc 0 ac 1 portnum 1 z0 50
+Vp2 rfout 0 dc 0 ac 1 portnum 2 z0 50
+Xdut rfin rfout vdd 0 pa
+
+.control
+set num_threads=1
+set numdgt=15
+set wr_singlescale
+sp lin 61 9.925G 10.075G
+wrdata @RUN@.band s_1_1 s_2_1 s_1_2 s_2_2
+let s11 = vecmax(db(s_1_1))
+let s21 = vecmin(db(s_2_1))
+print s11
+print s21
+sp lin 1991 0.1G 20G
+let dlt = s_1_1*s_2_2 - s_1_2*s_2_1
+let mu = (1 - mag(s_1_1)^2) / (mag(s_2_2 - conj(s_1_1)*dlt) + mag(s_1_2*s_2_1))
+wrdata @RUN@.stability mu
+let mumin = vecmin(mu)
+print mumin
+quit
+.endc
+.end

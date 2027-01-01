@@ -1,0 +1,96 @@
+name: Bug
+description: Something fails, stops or shows the wrong thing.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public, and an edit can leave the earlier text in the history. Check every field before you submit.
+
+        **Leave out** credentials, account and workspace names, emails, computer names, home folder paths, private registry addresses and designs you may not publish. Do not attach raw logs, run folders or Studio projects. Crop screenshots to the problem.
+
+        For a security problem, stop here and follow `SECURITY.md`. For a wrong verdict or number, use **Wrong pass or measurement**.
+  - type: textarea
+    id: what
+    attributes:
+      label: What failed
+      description: The command, or the Studio page and button, and the result that went wrong.
+      placeholder: chip eval mul16 stops before it prints any metrics.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual result
+      description: What should have happened, and what you got. Quote the exact error without private paths.
+      placeholder: |
+        Expected
+        Actual
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to repeat it
+      description: Start from an unchanged example such as mul16 or ota, and give every change. If it only fails with a private design, rebuild the fault in an example with invented values. If you cannot, say so and describe it in general terms.
+      placeholder: |
+        1. uv run chip eval mul16
+        2.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      options:
+        - Setup or packages
+        - Command line
+        - Studio
+        - Simulation or evaluation
+        - Layout or export
+        - Model provider
+        - Documentation or translation
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of uv run chip --version
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Download checksum or public commit
+      description: SHA-256 of the ZIP or wheel, from shasum -a 256 FILE. For a clone, give the public commit. Write unknown if you no longer have the file.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System and tool versions
+      description: Operating system, processor, Python, and the versions of Docker, the browser or the simulator if they matter here. No computer name.
+      placeholder: Ubuntu 24.04, x86-64, Python 3.12, Docker Engine 29
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of uv run chip doctor
+      description: It lists which tools are ready. Read it before you paste it.
+      render: text
+  - type: textarea
+    id: log
+    attributes:
+      label: Error lines
+      description: Only the few lines that show the error, after you read them. Replace private paths and names with PRIVATE. Do not attach the log file.
+      render: text
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Before you submit
+      options:
+        - label: I read every field and attachment. They contain nothing private, and I may publish them.
+          required: true

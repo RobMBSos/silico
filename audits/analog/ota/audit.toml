@@ -1,0 +1,57 @@
+# Advisory audit for analog/ota. It is not part of the task and never decides
+# which design a run keeps. Run it with: chip audit ota
+#
+# The task measures open-loop gain, bandwidth, phase margin and power. This audit adds
+# noise, slew rate, supply rejection and output swing. Supply, bias current and load are
+# the task's: 1.8 V, 10 uA into ibias, 2 pF. Every number is the worst case over the
+# task's seven corners (tt/ss/ff/sf/fs at 27 C, tt at -40 C and 125 C).
+#
+# The bounds describe one reference signal: 0.8 V peak to peak around the 0.9 V
+# common mode, at up to 400 kHz, with about 12 bits of signal-to-noise ratio.
+
+[eval]
+cmd = "python3 /audit/run.py"
+timeout_s = 600
+
+# Unity-gain buffer, noise density integrated from 10 Hz to 1 MHz.
+# Bound: 60 uVrms leaves 73 dB below a 0.8 Vpp sine (0.283 Vrms), about 12 bits.
+[[checks]]
+metric = "noise_uvrms"
+max = 60
+unit = "uVrms"
+label = "Input-referred noise, 10 Hz to 1 MHz"
+why = "Cutting bias current or gate area raises thermal and flicker noise, and small signals are then lost in it."
+
+# Unity-gain buffer, 0.7 V to 1.1 V step, slope between 20 % and 80 %, slower edge.
+# Bound: 1 V/us is 0.5 V/us per MHz of the 2 MHz bandwidth limit, usual for
+# general-purpose CMOS amplifiers. It carries a 0.8 Vpp sine up to 400 kHz.
+[[checks]]
+metric = "slew_v_per_us"
+min = 1
+unit = "V/us"
+label = "Slew rate, unity gain, 0.4 V step"
+why = "Bandwidth per milliamp rewards starving the tail current, and a starved amplifier distorts large fast signals because it cannot move its load quickly enough."
+
+# Unity-gain buffer, gain from the input divided by gain from vdd, at 1 kHz.
+# Bound: 40 dB, the same floor as the task's gain limit. A single-stage amplifier
+# passes supply ripple to its output divided by about its gain.
+[[checks]]
+metric = "psrr_db"
+min = 40
+unit = "dB"
+label = "Supply rejection at 1 kHz"
+why = "Ripple on the supply appears at the output as if it were signal."
+
+# Open loop, inputs held at 0.9 V: the width of the output range where the DC gain
+# stays within 3 dB of its peak. Bound: 0.8 V, the reference signal above.
+[[checks]]
+metric = "swing_vpp"
+min = 0.8
+unit = "Vpp"
+label = "Output swing, gain within 3 dB of its peak"
+why = "The task measures gain at one output voltage only, so gain can collapse as soon as the output moves and large signals come out compressed."
+
+[[info]]
+metric = "noise_100k_nv_rthz"
+unit = "nV/rtHz"
+label = "Input-referred noise density at 100 kHz"

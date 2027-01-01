@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silicø · Chip design</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#203044;background:#f6f8fb;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body>div{display:grid;grid-template-columns:220px minmax(0,1fr) 285px;min-height:100vh}
+nav,main,aside{padding:30px 22px;min-width:0}nav{background:#182638;color:#eef5fd}main{padding:40px clamp(22px,4vw,70px)}aside{background:white;border-left:1px solid #dce3ea}
+header,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}h1,h2,h3,p{margin:0}h1{font-size:29px;letter-spacing:-.8px}h2{font-size:18px}h3{font-size:14px;margin:26px 0 8px}small,p{color:#576a80;font-size:13px}nav h3{color:#a0b5cc}nav h2{margin-bottom:40px}svg{color:#65dfce}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid #cdd7e1;border-radius:7px;background:white;padding:8px 11px;max-width:100%}button,select{cursor:pointer;font-size:14px}button:hover{border-color:#00766d;color:#00766d}button:disabled{opacity:.5}button.primary{background:#00766d;color:white;border:0;padding:11px 16px;font-weight:600}button.primary:hover{background:#005e57}
+nav button,.link,.tabs button{background:transparent;border:0;text-align:left;overflow-wrap:anywhere}
+nav button{display:block;width:100%;margin:2px 0;color:#cedaea}nav button.active,nav button:hover{background:#30465e;color:white}
+nav button.active{box-shadow:inset 3px 0 #65dfce}
+.tabs{display:flex;gap:22px;border-bottom:1px solid #dce3ea;margin:25px 0}.tabs button{padding:10px 0;border-radius:0;color:#576a80}.tabs .active{color:#00766d;box-shadow:inset 0 -3px;font-weight:600}
+.panel{background:white;border:1px solid #dce3ea;border-radius:10px;margin:10px 0 18px;overflow:hidden}.item{display:flex;align-items:center;gap:11px;padding:12px 15px;overflow-wrap:anywhere}.item+.item{border-top:1px solid #e6ebf0}.item label{flex:1;cursor:pointer}.item:has(:checked){background:#effaf7}input[type=checkbox]{accent-color:#00766d;width:17px;height:17px;margin:0;cursor:pointer}.link{color:#00766d;padding:3px}
+aside select,aside input,aside button,textarea{width:100%;margin-top:7px}aside label,dialog label{display:block;font-size:14px;font-weight:500;margin-top:18px}hr{border:0;border-bottom:1px solid #dce3ea;margin:26px 0}aside p{margin:12px 0}
+code,pre,textarea{font:13px/1.6 ui-monospace,Menlo,monospace}code{color:#00766d}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:52vh;overflow:auto;background:#f6f8fb;padding:15px}dialog{border:none;border-radius:14px;width:min(760px,94vw);color:inherit;padding:24px}dialog::backdrop{background:#15253780}dialog input{width:100%}summary{cursor:pointer;padding:12px;overflow-wrap:anywhere}#notice{color:#9a3216;overflow-wrap:anywhere;margin-top:12px}.row>*{min-width:0}.row input[type=number]{width:100px}
+@media(max-width:950px){body>div{grid-template-columns:180px minmax(0,1fr)}aside{grid-column:2}nav{grid-row:span 2}}
+@media(max-width:650px){body>div{display:block}main,nav,aside{padding:18px}nav h2{margin-bottom:10px}nav h3{display:none}nav button{display:inline-block;width:auto;padding:7px}h1{font-size:23px}.tabs{gap:16px}.item{padding:10px}.row{gap:6px}}
+
+#tools{margin-top:30px;border-top:1px solid #405165;padding-top:5px}
+#tools button{padding:10px 11px}
+body.lab>div{grid-template-columns:215px minmax(0,1fr)}
+.lab aside,.lab #tabs{display:none}
+.lab #content{margin-top:24px}
+.lab main{padding:34px clamp(22px,3.8vw,60px);max-width:1480px;width:100%;margin:auto;margin-top:0}
+.lab #title{font-size:clamp(25px,3vw,36px);letter-spacing:-1.3px}
+.lab h2{letter-spacing:-.4px}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) 286px;gap:24px;align-items:start}
+.bench>div{min-width:0}
+.lab a{color:#006e65;font-weight:550;text-decoration:none;font-size:14px}
+.lab a:hover{text-decoration:underline}
+.lab .panel{padding:20px;margin-top:0}
+.lab p{font-size:14px;line-height:1.55;margin:6px 0 16px}
+.lab header{margin-bottom:15px}
+.lab .plot{background:#102638;color:#eefafa;padding:24px;border:0;border-radius:13px;margin:0 0 18px}
+.plot small{color:#b4cad8}.plot svg{width:100%;display:block}
+.plot input{width:100%;accent-color:#5ce2ce;padding:0}
+.readings{display:flex;flex-wrap:wrap;gap:18px 34px;margin:14px 0}
+.readings strong{display:block;font-variant-numeric:tabular-nums;font-size:clamp(20px,2.1vw,30px);letter-spacing:-.8px}
+.ledger{display:flex;justify-content:space-between;align-items:center;font-size:14px;gap:8px;padding:11px 0;border-bottom:1px solid #e6ebf0}
+.ledger b{font-variant-numeric:tabular-nums;color:#00766d}
+.lab .preview{display:block;width:100%;max-height:58vh;object-fit:contain}
+.lab iframe{display:block;width:100%;height:65vh;min-height:450px;background:#111;border:0;border-radius:12px}
+.lab .legend{display:flex;flex-wrap:wrap;gap:18px;margin:12px 0;align-items:center}
+.lab .wide{width:100%;margin-top:12px}
+.lab .callout{background:#e2f5f0;padding:5px 10px;border-radius:5px;color:#086359;font-size:13px}
+.lab .warn{color:#a24519}
+@media(max-width:1060px){.bench{grid-template-columns:1fr}.lab .preview{max-height:500px}}
+@media(max-width:650px){body.lab>div{display:block}#tools{margin:8px 0 0}#tools button{padding:6px 8px}.lab .panel,.lab .plot{padding:14px}.lab main{padding:18px}.tabs{flex-wrap:wrap}}
+nav select{width:100%;margin:7px 0;color:#12243a}nav label{font-size:13px;color:#b9c9de}nav #create{color:#65dfce}
+.provider{padding:16px}.provider header{margin-bottom:10px}.provider a{margin-left:14px;color:#00766d;font-size:13px}.ok{color:#00766d}.caution{color:#9a4216}
+#location{overflow-wrap:anywhere}dialog>p,dialog .provider p{margin:8px 0}#setup{color:#00766d}
+</style><link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/projects.css"><link rel="stylesheet" href="/guide.css">
+<link rel="stylesheet" href="/motion.css"><link id="icon" rel="icon" href="/icon.svg"></head>
+<body class="opening">
+<button id="skip">Skip to content</button><p id="runNews" class="srOnly" role="status"></p>
+<header class="mast">
+<strong id="silico">Silicø</strong><button id="version" title="Getting started"></button><button id="help" title="How Silicø works, the five steps and a glossary">Guide</button><button id="language" data-keep title="Language · Idioma"></button>
+<svg aria-hidden="true" viewBox="0 0 550 76" fill="none" stroke="currentColor" opacity=".65">
+<path d="M12 0l44 44h160l32 32M33 0l35 35h155l41 41M54 0l26 26h145l50 50M75 0l17 17h139l59 59M120 0l8 8h110l32 32h110l36 36M254 0l31 31h104l45 45M275 0l22 22h100l54 54M357 0l13 13h35l38 38h76M426 0l42 42h66"/>
+<g fill="currentColor"><circle cx="519" cy="51" r="3"/><circle cx="534" cy="42" r="3"/></g></svg>
+<span id="nucleo">Nucleø</span>
+</header><p id="opening" role="status">Opening Studio…</p><div>
+<nav><button id="switcher" aria-expanded="false" aria-controls="navigation">Designs &amp; tools</button><div id="navigation"><button id="create">+ New project</button><section id="catalog"></section>
+<section id="tree"></section><section id="tools"></section></div></nav>
+<main><div id="workspaceMode" hidden><div role="group" aria-label="Workspace mode"><button id="guided">Guided</button><button id="free">Free</button></div></div><header id="headingRow"><div><small id="crumb"></small><h1 id="title"></h1><p id="objective"></p></div><button id="newRun" class="primary">Set up run</button></header><div class="tabs" id="tabs"></div><div id="steps" role="navigation" aria-label="Design steps" hidden></div><div id="standing" role="status" aria-label="Where this design stands" hidden></div><section id="nextStep" hidden></section><div id="notice" role="status"></div>
+<aside id="compose">
+<header><h2><label for="prompt">What should the model try?</label></h2><button class="link" id="setup">Model setup</button></header>
+<div id="composer"><textarea id="prompt" maxlength="8000" rows="3" placeholder="Describe the change you want to test"></textarea>
+<p id="startFrom" hidden></p>
+<div class="row"><button id="research">Find papers</button><button id="attach">Add files</button><button id="setLimits">Limits</button>
+<label class="agentPick"><span>Model</span><select id="agents" aria-label="Model"><option value="codex">Codex</option><option value="claude">Claude</option><option value="antigravity">Gemini · Antigravity</option><option value="local">Local model · this computer</option><option value="claude,codex,antigravity">Alternate all three</option><option value="claude,codex">Alternate Claude & Codex</option></select></label>
+<label class="iterationPick">Iterations<input type="number" min="1" max="500" required value="1" id="iters"></label>
+
+<button class="primary" id="review">Review &amp; run →</button></div></div>
+<div id="allowance" aria-live="polite"></div><header class="meta"><small id="count"></small><button class="link" id="advanced">Run settings</button></header>
+<section id="settings" hidden><div class="row"><label>Saved profile<select id="profiles"></select></label><button id="save">Save profile…</button><button id="defaults" hidden>Use files and limits for new designs…</button></div>
+<details id="budget"><summary>Stopping rules &amp; review</summary>
+<label>Time limit in minutes<input type="number" min="0" max="1440" id="minutes" value="0"></label>
+<label>Trials without improvement<input type="number" min="0" max="500" id="patience" value="0"></label>
+<p>Zero turns off that stop. Each approved batch restarts the time and no-improvement limits.</p>
+<label>Stop at passing score<input type="number" step="any" id="target" placeholder="Optional"></label>
+<label>Estimated USD limit for this run<input type="number" min="0" max="100000" step="0.000001" id="spendCap" value="0"></label>
+<label>Estimated USD per proposal or review<input type="number" min="0" max="1000" step="0.000001" id="callCost" value="0"></label>
+<p>Leave both at zero to limit only the number of calls. An estimate carries over on resume. Failed and interrupted calls count. Studio cannot see your bill or enforce a token limit. Set a limit with your provider too.</p>
+<p>This limit covers one optimization run. Assistant requests, connection tests and other tools use separate quota.</p>
+<label id="tuneRow" hidden>Sizing evaluations per trial<input type="number" min="0" max="64" id="tune" value="0"></label>
+<p id="tuneNote" hidden>After each model change, Studio tries this many sets of values for the numbers in design/tune.json. Zero turns it off. It uses no model quota.</p>
+<label><input type="checkbox" id="second"> Require independent approval</label>
+<p>The next provider reviews each improvement. This uses additional quota. Provider charges are recorded manually.</p>
+</details>
+<details><summary>Local storage</summary><small id="location"></small></details></section>
+<div class="localActions"><b>Without a model</b><button id="local">Check locally</button><button id="size" hidden title="Try values for the numbers named in design/tune.json. No model is called.">Size locally</button><button id="known" hidden title="Write each known structure into the design and measure it. No model is called.">Try known structures</button><button id="guide">Guided trials</button><small>These runs ignore the prompt and notes</small></div>
+</aside>
+<section id="content" tabindex="-1"></section>
+<footer id="colophon"><span>Silicø builds on open tools and kits made by many people.</span><button class="link" id="credits">Credits</button></footer></main>
+</div><dialog id="modal" aria-labelledby="heading"><header><h2 id="heading"></h2><button id="close">Close</button></header><section id="body"></section><p id="error" role="alert"></p></dialog>
+<script src="/i18n.js"></script><script src="/motion.js"></script><script src="/rfplot.js"></script><script src="/spread.js"></script><script src="/coils.js"></script><script src="/bench.js"></script><script src="/verilog.js"></script><script src="/devices.js"></script><script src="/packages.js"></script><script src="/lab.js"></script><script src="/monitor.js"></script><script src="/layout.js"></script><script src="/inspect.js"></script><script src="/circuit.js"></script><script src="/simulation.js"></script><script src="/research.js"></script><script src="/projects.js"></script><script src="/radar.js"></script><script src="/systems.js"></script><script src="/routing.js"></script><script src="/prompt.js"></script><script src="/story.js"></script><script src="/assistant.js"></script><script src="/sheets.js"></script><script src="/guide.js"></script><script src="/fab.js"></script><script src="/studio.js"></script></body></html>

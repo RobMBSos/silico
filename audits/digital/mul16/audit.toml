@@ -1,0 +1,43 @@
+# Advisory audit for digital/mul16. It is not part of the task and never decides
+# which design a run keeps. Run it with: chip audit mul16
+#
+# The task times the netlist with one library, tt 25 C 1.80 V. This audit times the
+# same netlist with slow and fast libraries too. Slow is the worse of ss 100 C 1.60 V
+# and ss -40 C 1.60 V. Fast is the worse of ff -40 C 1.95 V and ff 100 C 1.95 V.
+# As in the task: ideal clock, no wire parasitics, zero external input and output delay.
+
+[eval]
+cmd = "python3 /audit/run.py"
+timeout_s = 900
+
+# Bound: the netlist must still close at 20 ns (50 MHz), the default clock of the
+# task's own layout flow, on slow silicon at low supply.
+[[checks]]
+metric = "setup_slack_slow_ns"
+min = 0
+unit = "ns"
+label = "Setup slack, slow corner, 20 ns clock"
+why = "A period found with the typical library is too short for slow silicon at low supply, so a chip clocked at that period captures wrong products."
+
+# Bound: no path may be shorter than the hold time even before clock skew is added.
+# Placement and routing can only add skew on top of this.
+[[checks]]
+metric = "hold_slack_fast_ns"
+min = 0
+unit = "ns"
+label = "Hold slack, fast corner"
+why = "On fast silicon a short path can overwrite a register input before it is captured, and no slower clock fixes that."
+
+[[info]]
+metric = "tmin_slow_ns"
+unit = "ns"
+label = "Minimum period, slow corner"
+
+[[info]]
+metric = "tmin_tt_ns"
+unit = "ns"
+label = "Minimum period, typical corner (the task's own number)"
+
+[[info]]
+metric = "slow_over_typical"
+label = "Slow period over typical period"

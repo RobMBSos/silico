@@ -1,0 +1,12 @@
+{
+ "parameters": [
+  {"name": "w1", "file": "miller.spice", "min": 1, "max": 16, "step": 0.05, "log": true},
+  {"name": "l1", "file": "miller.spice", "min": 0.3, "max": 2, "step": 0.05, "log": true},
+  {"name": "w3", "file": "miller.spice", "min": 1, "max": 16, "step": 0.05, "log": true},
+  {"name": "l3", "file": "miller.spice", "min": 0.5, "max": 2, "step": 0.05, "log": true},
+  {"name": "w5", "file": "miller.spice", "min": 2, "max": 8, "step": 0.05, "log": true},
+  {"name": "w6", "file": "miller.spice", "min": 4, "max": 64, "step": 0.05, "log": true},
+  {"name": "w7", "file": "miller.spice", "min": 2, "max": 32, "step": 0.05, "log": true},
+  {"name": "w8", "file": "miller.spice", "min": 8, "max": 30, "step": 0.5, "log": true}
+ ]
+}

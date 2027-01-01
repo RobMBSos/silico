@@ -1,0 +1,8 @@
+{
+  "parameters": [
+    {"name": "XRB", "file": "pa10.spice", "key": "l", "on": ["XRB"], "min": 8, "max": 10, "step": 0.005},
+    {"name": "XLg", "file": "pa10.spice", "key": "l", "on": ["XLg"], "min": 3.5, "max": 3.9, "step": 0.005},
+    {"name": "XLd", "file": "pa10.spice", "key": "l", "on": ["XLd"], "min": 1.6, "max": 1.9, "step": 0.005},
+    {"name": "XLx", "file": "pa10.spice", "key": "l", "on": ["XLx"], "min": 2.8, "max": 3.2, "step": 0.005}
+  ]
+}

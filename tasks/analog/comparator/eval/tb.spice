@@ -1,0 +1,34 @@
+* Fixed transient testbench: eight clocked decisions. run.py fills in @CORNER@ and @TEMP@
+* and reads the waveforms this deck writes to @WAVES@.
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice @CORNER@
+.include /task/design/comparator.spice
+.temp @TEMP@
+
+Vdd  vdd  0 1.8
+Vss  vss  0 0
+* 200 MHz clock through 200 ohm. Rising edges at 1 ns, 6 ns, ... 36 ns.
+Vck  ckin 0 pulse(0 1.8 1n 50p 50p 2.45n 5n)
+Rck  ckin clk 200
+* Inputs around 0.9 V. v(d) is half the difference and changes while clk is low:
+* +5 mV, -5 mV, +5 mV, -5 mV, +300 mV, -5 mV, -300 mV, +5 mV.
+Vcm  cm  0 0.9
+Vd   d   0 pwl(0 2.5m 4.5n 2.5m 4.6n -2.5m 9.5n -2.5m 9.6n 2.5m 14.5n 2.5m 14.6n -2.5m
++ 19.5n -2.5m 19.6n 150m 24.5n 150m 24.6n -2.5m 29.5n -2.5m 29.6n -150m 34.5n -150m 34.6n 2.5m)
+Ep   inp cm d 0 1
+En   inn cm d 0 -1
+CLp  outp 0 10f
+CLn  outn 0 10f
+Xdut inp inn clk outp outn vdd vss comparator
+
+.control
+* One thread per run: the evaluator runs the corners side by side.
+set num_threads=1
+tran 5p 42n
+let pvdd = -v(vdd) * i(Vdd)
+let pclk = -v(ckin) * i(Vck)
+set wr_singlescale
+wrdata @WAVES@ v(clk) v(inp) v(inn) v(outp) v(outn) pvdd pclk
+echo METRIC done 1
+quit
+.endc
+.end

@@ -1,0 +1,103 @@
+* Fixed testbench. run.py fills in @CORNER@, @TEMP@ and @LOAD@, the output capacitor in pF.
+* Lines that start with METRIC are read by eval/run.py.
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice @CORNER@
+.include /task/design/ldo.spice
+.temp @TEMP@
+
+Vss   vss  0 0
+Vref  vref 0 1.2
+
+* Copy 1: output voltage, quiescent current and loop gain at 10 mA and at 0.1 mA.
+* DC: Lfb closes the loop from vout to fb. AC: the loop is open and Vac drives fb.
+Vin   vin  0 1.8
+Ib    vin  ibias 10u
+Lfb   vout fb  1G
+Cfb   fb   inj 1G
+Vac   inj  0 dc 0 ac 1
+Co    vout esr @LOAD@p
+Resr  esr  0 0.1
+Il    vout 0 dc 10m
+Xdut  vin vout fb vref ibias vss ldo
+
+* Copy 2: fb tied to vout. The load steps from 1 mA to 10 mA and back in 1 us edges.
+* In AC and noise it is the regulator at 1 mA, with 1 V of ripple on its input.
+Vin2  vin2  0 dc 1.8 ac 1
+Ib2   vin2  ib2 10u
+Co2   vout2 esr2 @LOAD@p
+Resr2 esr2  0 0.1
+Il2   vout2 0 dc 1m pulse(1m 10m 20u 1u 1u 150u 1)
+Xstep vin2 vout2 vout2 vref ib2 vss ldo
+
+* Copy 3: fb tied to vout, 10 mA. The input sweeps from 1.98 V down to 1 V.
+* In AC and noise it is the regulator at 10 mA, with 1 V of ripple on its input.
+Vin3  vin3  0 dc 1.8 ac 1
+Ib3   vin3  ib3 10u
+Co3   vout3 esr3 @LOAD@p
+Resr3 esr3  0 0.1
+Il3   vout3 0 dc 10m
+Xline vin3 vout3 vout3 vref ib3 vss ldo
+
+.control
+* One thread per run: the evaluator runs the corners side by side.
+set num_threads=1
+op
+echo METRIC vout_hi $&v(vout)
+let iq = -i(Vin) - 10m
+echo METRIC iq_hi $&iq
+ac dec 20 1 100Meg
+let loop = -v(vout)
+let ph = cph(loop)
+meas ac ph0_hi find ph at=1
+meas ac ugb_hi when vdb(vout)=0 fall=1
+meas ac ph_hi find ph at=ugb_hi
+echo METRIC ph0_hi $&ph0_hi
+echo METRIC ph_hi $&ph_hi
+* Supply rejection: how much smaller the ripple is at the output, at its worst from 10 Hz to 1 MHz.
+let rej_lo = -vdb(vout2)
+let rej_hi = -vdb(vout3)
+meas ac psrr_lo min rej_lo from=10 to=1Meg
+meas ac psrr_hi min rej_hi from=10 to=1Meg
+echo METRIC psrr_lo $&psrr_lo
+echo METRIC psrr_hi $&psrr_hi
+alter Il dc=0.1m
+op
+echo METRIC vout_lo $&v(vout)
+let iq = -i(Vin) - 0.1m
+echo METRIC iq_lo $&iq
+ac dec 20 1 100Meg
+let loop = -v(vout)
+let ph = cph(loop)
+meas ac ph0_lo find ph at=1
+meas ac ugb_lo when vdb(vout)=0 fall=1
+meas ac ph_lo find ph at=ugb_lo
+echo METRIC ph0_lo $&ph0_lo
+echo METRIC ph_lo $&ph_lo
+tran 0.2u 400u
+meas tran vstart find v(vout2) at=19u
+meas tran vend find v(vout2) at=399u
+meas tran vmin min v(vout2) from=19u to=400u
+meas tran vmax max v(vout2) from=19u to=400u
+echo METRIC vstart $&vstart
+echo METRIC vend $&vend
+echo METRIC vmin $&vmin
+echo METRIC vmax $&vmax
+* Line regulation: the output at 1.62, 1.8 and 1.98 V in.
+* Dropout: the input at which the output has first moved by 2 % of 1.2 V, up or down.
+dc Vin3 1.98 1.0 -0.005
+meas dc line_lo find v(vout3) at=1.62
+meas dc line_mid find v(vout3) at=1.8
+meas dc line_hi find v(vout3) at=1.98
+let moved = abs(v(vout3) - line_mid) - 0.024
+meas dc vin_drop when moved=0 cross=1
+echo METRIC line_lo $&line_lo
+echo METRIC line_mid $&line_mid
+echo METRIC line_hi $&line_hi
+echo METRIC vin_drop $&vin_drop
+* Output noise from 10 Hz to 100 kHz, at 10 mA and at 1 mA. The reference and the bias current are ideal.
+noise v(vout3) Vin3 dec 10 10 100k
+echo METRIC noise_hi $&onoise_total
+noise v(vout2) Vin2 dec 10 10 100k
+echo METRIC noise_lo $&onoise_total
+quit
+.endc
+.end

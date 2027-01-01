@@ -1,0 +1,33 @@
+pdk = "sky130A"
+
+[eval]
+cmd = "python3 /task/eval/run.py"
+timeout_s = 600
+
+[objective]
+metric = "fom"          # worst-corner UGB[MHz] * CL[pF] / Idd[mA]
+direction = "maximize"
+
+[[constraints]]
+metric = "illegal_lines"
+max = 0
+
+[[constraints]]
+metric = "gain_db"
+min = 40
+
+[[constraints]]
+metric = "ugb_mhz"
+min = 2
+
+[[constraints]]
+metric = "pm_deg"
+min = 60
+
+[[constraints]]
+metric = "power_uw"
+max = 100
+
+[[constraints]]
+metric = "gate_area_um2"
+max = 400

@@ -1,0 +1,49 @@
+* LNA S-parameter and noise testbench. @...@ fields are filled in by run.py.
+.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerHBT.lib @HBT@
+.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib mos_tt
+.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib res_typ
+.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerCAP.lib cap_typ
+.temp @TEMP@
+
+* On-chip spiral inductor stand-in: quality factor 10 at 24 GHz (assumed peak).
+.subckt ind a b l=1n
+L1 a x {l}
+* Series metal loss plus a parallel loss across L. Q peaks at 24 GHz.
+R1 x b {2*3.14159265*24e9*l/20}
+Rp a x {2*3.14159265*24e9*l*20}
+.ends ind
+
+.include /task/design/lna24.spice
+
+Vdd vdd 0 2.0
+Vp1 rfin  0 dc 0 ac 1 portnum 1 z0 50
+Vp2 rfout 0 dc 0 ac 1 portnum 2 z0 50
+Xdut rfin rfout vdd 0 lna
+
+.control
+set num_threads=1
+set numdgt=15
+set wr_singlescale
+op
+let idd = -i(Vdd)
+print idd
+sp lin 101 24G 24.25G 1
+wrdata @RUN@.band s_1_1 s_2_1 s_1_2 s_2_2 real(NF)
+let s21 = vecmin(db(s_2_1))
+let s11 = vecmax(db(s_1_1))
+let s22 = vecmax(db(s_2_2))
+let nf = vecmax(real(NF))
+print s21
+print s11
+print s22
+print nf
+* Stability across a wide band: mu = (1-|S11|^2) / (|S22 - conj(S11)*D| + |S12*S21|)
+sp lin 1000 0.1G 100G
+let dlt = s_1_1*s_2_2 - s_1_2*s_2_1
+let mu = (1 - mag(s_1_1)^2) / (mag(s_2_2 - conj(s_1_1)*dlt) + mag(s_1_2*s_2_1))
+wrdata @RUN@.stability mu
+let mumin = vecmin(mu)
+print mumin
+quit
+.endc
+.end

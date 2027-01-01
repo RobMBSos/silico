@@ -1,0 +1,29 @@
+* Starting design: five-stage current-starved ring oscillator with a two-inverter output buffer.
+* The testbench sources the control current into ibias. XMB1 mirrors it into the NMOS
+* starving device of every stage, and XMB2/XMB3 make the gate voltage vp for the PMOS ones.
+* The sizes on the .param lines are the numbers `chip tune` searches. See design/tune.json.
+
+* One delay stage: an inverter whose pull-up and pull-down currents are limited.
+.subckt stage in out vp vn vdd vss
+.param w1=1 w2=2 w3=1 w4=2 l3=0.5
+XMN  out in sn  vss sky130_fd_pr__nfet_01v8 w={w1} l=0.15
+XMP  out in sp  vdd sky130_fd_pr__pfet_01v8 w={w2} l=0.15
+XMSN sn  vn vss vss sky130_fd_pr__nfet_01v8 w={w3} l={l3}
+XMSP sp  vp vdd vdd sky130_fd_pr__pfet_01v8 w={w4} l={l3}
+.ends stage
+
+.subckt ringosc out vdd vss ibias
+.param w5=1 w6=2 l5=0.5 w7=1 w8=2
+XMB1 ibias ibias vss vss sky130_fd_pr__nfet_01v8 w={w5} l={l5}
+XMB2 vp    ibias vss vss sky130_fd_pr__nfet_01v8 w={w5} l={l5}
+XMB3 vp    vp    vdd vdd sky130_fd_pr__pfet_01v8 w={w6} l={l5}
+XS1  n5 n1 vp ibias vdd vss stage
+XS2  n1 n2 vp ibias vdd vss stage
+XS3  n2 n3 vp ibias vdd vss stage
+XS4  n3 n4 vp ibias vdd vss stage
+XS5  n4 n5 vp ibias vdd vss stage
+XBN1 b1  n5 vss vss sky130_fd_pr__nfet_01v8 w={w7} l=0.15
+XBP1 b1  n5 vdd vdd sky130_fd_pr__pfet_01v8 w={w8} l=0.15
+XBN2 out b1 vss vss sky130_fd_pr__nfet_01v8 w={w7} l=0.15
+XBP2 out b1 vdd vdd sky130_fd_pr__pfet_01v8 w={w8} l=0.15
+.ends ringosc

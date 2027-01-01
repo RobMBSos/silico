@@ -1,0 +1,72 @@
+/* Motion that carries state: short, eased out, opacity and position only. Off when the system asks for less motion. */
+:root{--ease-out:cubic-bezier(.2,.7,.2,1)}
+
+/* Assistant request steps */
+.stepTrack{grid-column:2;display:flex;flex-wrap:wrap;gap:6px 4px;margin-top:8px;font-size:12px}
+.stepTrack span{display:flex;align-items:center;gap:6px;color:#7b83a3;transition:color .2s var(--ease-out)}
+.stepTrack span::before{content:'';width:8px;height:8px;border-radius:50%;border:1.5px solid #b9bfd8;transition:background-color .2s var(--ease-out),border-color .2s var(--ease-out)}
+.stepTrack span:not(:last-child)::after{content:'';width:18px;height:1.5px;background:#d5d9ea;margin:0 2px;transition:background-color .2s var(--ease-out)}
+.stepTrack [data-state=done]{color:var(--ink)}
+.stepTrack [data-state=done]::before{background:var(--blue);border-color:var(--blue)}
+.stepTrack [data-state=done]::after{background:var(--blue)}
+.stepTrack [data-state=now]{color:var(--blue);font-weight:600}
+.stepTrack [data-state=now]::before{border-color:var(--blue);background:#c4c6f7}
+
+/* Measurements against their limits */
+.measureList{display:grid;gap:2px;max-width:760px}
+.measure{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.measureName{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.measureName code{font-size:12px;color:#7b83a3}
+.measure>b{font-variant-numeric:tabular-nums;color:var(--blue);text-align:right}
+.measure.fails>b{color:#9a4216}
+.meter{grid-column:1/-1;position:relative;height:18px;margin-top:4px}
+.meter::before{content:'';position:absolute;left:0;right:0;top:8px;height:2px;border-radius:2px;background:#e3e6f2}
+.meter .allowed{position:absolute;top:6px;height:6px;border-radius:3px;background:#cdeee8}
+.meter .limit{position:absolute;top:1px;width:2px;height:16px;margin-left:-1px;background:#57607f}
+.meter .ghost,.meter .dot{position:absolute;top:4px;width:10px;height:10px;margin-left:-5px;border-radius:50%}
+.meter .ghost{border:1.5px solid #9aa2c0;background:white}
+.meter .dot{background:#00766d;box-shadow:0 0 0 2px white;transition:left .32s var(--ease-out),background-color .2s}
+.measure.fails .dot{background:#c2571f}
+.measure>small{grid-column:1/-1;color:#57607f}
+.measure.fails>small{color:#9a4216}
+.measureKey{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:#57607f;margin:6px 0 2px}
+.measureKey span{display:flex;align-items:center;gap:6px}
+.measureKey i{width:10px;height:10px;border-radius:50%;background:#00766d}
+.measureKey i.ghost{border:1.5px solid #9aa2c0;background:white}
+.measureKey i.limit{width:2px;height:12px;border-radius:0;background:#57607f}
+
+/* Signal path and changed values on the fixed RF drawings */
+.partCanvas .assistSheet{align-content:center}
+.signalBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:#0b112b;border-top:1px solid #26335c}
+.signalBar button{color:#d9e2fb;background:transparent;border:1px solid #3d4b78;font-size:12px;padding:3px 10px;border-radius:999px}
+.signalBar button:hover{background:#ffffff14;color:white}
+.signalBar button[aria-pressed=true]{color:#0b112b;background:#b8fff6;border-color:#b8fff6}
+.signalBar small{color:#b5c3e3;flex:1 1 220px}
+.signalBar .differKey{flex:0 0 auto;color:#ffd27a}
+.assistSheet .flow{fill:none;stroke:#b8fff6;stroke-width:4;stroke-linecap:round;stroke-dasharray:1 13;pointer-events:none}
+.assistSheet .flow[hidden]{display:none}
+.assistSheet text.differs{fill:#ffd27a}
+.partMark rect{transition:fill .12s ease-out,stroke .12s ease-out}
+
+@media(prefers-reduced-motion:no-preference){
+  #content[data-enter]>*{animation:viewIn .2s var(--ease-out) backwards}
+  #content[data-enter]>:nth-child(2){animation-delay:25ms}
+  #content[data-enter]>:nth-child(3){animation-delay:50ms}
+  #content[data-enter]>:nth-child(4){animation-delay:75ms}
+  #content[data-enter]>:nth-child(n+5){animation-delay:100ms}
+  dialog[open]{animation:dialogIn .16s var(--ease-out)}
+  dialog[open]::backdrop{animation:fadeIn .16s ease-out}
+  button{transition:transform .1s ease-out,background-color .12s ease-out,border-color .12s ease-out,color .12s ease-out}
+  button:active{transform:scale(.97)}
+  .stepTrack [data-state=now]::before{animation:stepNow 1.2s ease-in-out infinite}
+  .assistSheet .flow{animation:flow .7s linear infinite}
+  .assistSheet text.differs{animation:differ .5s var(--ease-out)}
+}
+@keyframes viewIn{from{opacity:0;transform:translateY(6px)}}
+@keyframes dialogIn{from{opacity:0;transform:translateY(6px) scale(.985)}}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes stepNow{50%{background:var(--blue)}}
+@keyframes flow{from{stroke-dashoffset:14}to{stroke-dashoffset:0}}
+@keyframes differ{from{opacity:.25}}
+/* A search that counts its tests has its own bar, so the one without a percentage steps aside. */
+.stepTrack:has(progress)~.workMeter .workBar.unknown{display:none}
